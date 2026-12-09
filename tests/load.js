@@ -1,18 +1,17 @@
 // Load test: typical expected traffic, sustained.
-import { defaultThresholds } from '../lib/config.js';
-import { userJourney } from '../lib/scenario.js';
+// Load shape (VUs, durations) and think time come from load-profiles.json, profile "load".
+import { defaultThresholds, withReporting } from '../lib/config.js';
+import { loadProfile } from '../lib/profiles.js';
+import { userJourney, describeJourney, setupJourney } from '../lib/scenario.js';
 import { buildSummary } from '../lib/summary.js';
 
-const TARGET_VUS = Number(__ENV.TARGET_VUS || 20);
+const profile = loadProfile('load');
 
-export const options = {
-  stages: [
-    { duration: '2m', target: TARGET_VUS }, // ramp up
-    { duration: '5m', target: TARGET_VUS }, // steady state
-    { duration: '1m', target: 0 }, // ramp down
-  ],
+export const options = withReporting({
+  ...profile.shape,
   thresholds: defaultThresholds,
-};
+});
 
-export default userJourney;
-export const handleSummary = buildSummary('load');
+export const setup = setupJourney;
+export default userJourney(profile.thinkTime);
+export const handleSummary = buildSummary('load', { options, journey: describeJourney(profile.thinkTime), profile });

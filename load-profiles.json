@@ -1,0 +1,52 @@
+{
+  "thinkTimeSeconds": { "min": 1, "max": 3 },
+  "usersList": {
+    "description": "Users list under concurrent load: first/last pages, every filter column, search and filter-values",
+    "vus": 50,
+    "callsPerCase": 20,
+    "pageSize": 25,
+    "maxDuration": "10m",
+    "thinkTimeSeconds": { "min": 1, "max": 1 }
+  },
+  "profiles": {
+    "smoke": {
+      "description": "1 user for 30 s: check that scripts, credentials and the API all work",
+      "vus": 1,
+      "duration": "30s"
+    },
+    "load": {
+      "description": "Expected everyday traffic: ramp to 20 users, hold, ramp down",
+      "stages": [
+        { "duration": "3m", "target": 20 },
+        { "duration": "2m", "target": 20 },
+        { "duration": "1m", "target": 0 }
+      ]
+    },
+    "stress": {
+      "description": "Beyond normal traffic in two steps (50, then 100 users) to find where response times degrade",
+      "stages": [
+        { "duration": "2m", "target": 50 },
+        { "duration": "3m", "target": 50 },
+        { "duration": "2m", "target": 100 },
+        { "duration": "3m", "target": 100 },
+        { "duration": "2m", "target": 0 }
+      ]
+    },
+    "spike": {
+      "description": "Sudden burst to 200 users, then recovery",
+      "stages": [
+        { "duration": "30s", "target": 200 },
+        { "duration": "1m", "target": 200 },
+        { "duration": "30s", "target": 0 }
+      ]
+    },
+    "soak": {
+      "description": "Moderate traffic for a long time to surface memory leaks and slow drift",
+      "stages": [
+        { "duration": "5m", "target": 20 },
+        { "duration": "1h", "target": 20 },
+        { "duration": "5m", "target": 0 }
+      ]
+    }
+  }
+}

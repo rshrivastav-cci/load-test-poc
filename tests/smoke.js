@@ -1,13 +1,17 @@
 // Smoke test: minimal load to verify the script and system work at all.
-import { defaultThresholds } from '../lib/config.js';
-import { userJourney } from '../lib/scenario.js';
+// Load shape (VUs, durations) and think time come from load-profiles.json, profile "smoke".
+import { defaultThresholds, withReporting } from '../lib/config.js';
+import { loadProfile } from '../lib/profiles.js';
+import { userJourney, describeJourney, setupJourney } from '../lib/scenario.js';
 import { buildSummary } from '../lib/summary.js';
 
-export const options = {
-  vus: 1,
-  duration: '30s',
-  thresholds: defaultThresholds,
-};
+const profile = loadProfile('smoke');
 
-export default userJourney;
-export const handleSummary = buildSummary('smoke');
+export const options = withReporting({
+  ...profile.shape,
+  thresholds: defaultThresholds,
+});
+
+export const setup = setupJourney;
+export default userJourney(profile.thinkTime);
+export const handleSummary = buildSummary('smoke', { options, journey: describeJourney(profile.thinkTime), profile });

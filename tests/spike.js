@@ -1,21 +1,20 @@
 // Spike test: sudden, short burst of traffic.
-import { defaultThresholds } from '../lib/config.js';
-import { userJourney } from '../lib/scenario.js';
+// Load shape (VUs, durations) and think time come from load-profiles.json, profile "spike".
+import { defaultThresholds, withReporting } from '../lib/config.js';
+import { loadProfile } from '../lib/profiles.js';
+import { userJourney, describeJourney, setupJourney } from '../lib/scenario.js';
 import { buildSummary } from '../lib/summary.js';
 
-const TARGET_VUS = Number(__ENV.TARGET_VUS || 200);
+const profile = loadProfile('spike');
 
-export const options = {
-  stages: [
-    { duration: '30s', target: TARGET_VUS }, // spike
-    { duration: '1m', target: TARGET_VUS },
-    { duration: '30s', target: 0 }, // recover
-  ],
+export const options = withReporting({
+  ...profile.shape,
   thresholds: {
     http_req_failed: defaultThresholds.http_req_failed,
     http_req_duration: ['p(95)<2000'],
   },
-};
+});
 
-export default userJourney;
-export const handleSummary = buildSummary('spike');
+export const setup = setupJourney;
+export default userJourney(profile.thinkTime);
+export const handleSummary = buildSummary('spike', { options, journey: describeJourney(profile.thinkTime), profile });

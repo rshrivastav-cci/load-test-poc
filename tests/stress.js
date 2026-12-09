@@ -1,23 +1,20 @@
 // Stress test: push beyond normal load to find degradation points.
-import { defaultThresholds } from '../lib/config.js';
-import { userJourney } from '../lib/scenario.js';
+// Load shape (VUs, durations) and think time come from load-profiles.json, profile "stress".
+import { defaultThresholds, withReporting } from '../lib/config.js';
+import { loadProfile } from '../lib/profiles.js';
+import { userJourney, describeJourney, setupJourney } from '../lib/scenario.js';
 import { buildSummary } from '../lib/summary.js';
 
-const TARGET_VUS = Number(__ENV.TARGET_VUS || 100);
+const profile = loadProfile('stress');
 
-export const options = {
-  stages: [
-    { duration: '2m', target: Math.round(TARGET_VUS * 0.5) },
-    { duration: '3m', target: Math.round(TARGET_VUS * 0.5) },
-    { duration: '2m', target: TARGET_VUS },
-    { duration: '3m', target: TARGET_VUS },
-    { duration: '2m', target: 0 },
-  ],
+export const options = withReporting({
+  ...profile.shape,
   thresholds: {
     ...defaultThresholds,
     http_req_duration: ['p(95)<1500'], // relaxed under stress
   },
-};
+});
 
-export default userJourney;
-export const handleSummary = buildSummary('stress');
+export const setup = setupJourney;
+export default userJourney(profile.thinkTime);
+export const handleSummary = buildSummary('stress', { options, journey: describeJourney(profile.thinkTime), profile });
